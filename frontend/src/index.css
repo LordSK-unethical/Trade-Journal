@@ -1,0 +1,412 @@
+@import "tailwindcss";
+
+/* ===== macOS Liquid Glass tokens (dark default, light via .light on <html>) ===== */
+@theme {
+  --color-surface: #05070a;
+  --color-card: #0c1018;
+  --color-raised: #161e2a;
+  --color-line: rgba(255, 255, 255, 0.08);
+  --color-linebright: rgba(255, 255, 255, 0.14);
+  --color-accent: #0a84ff;
+  --color-profit: #32d74b;
+  --color-loss: #ff453a;
+  --color-violet: #bf5af2;
+  --color-warn: #ff9f0a;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+
+@layer base {
+  :root { color-scheme: dark; }
+  html.dark { color-scheme: dark; }
+  html.light { color-scheme: light; }
+
+  html, html.dark {
+    --label: rgb(255 255 255 / .85);
+    --label-2: rgb(255 255 255 / .55);
+    --label-3: rgb(255 255 255 / .25);
+    --separator: rgb(255 255 255 / .12);
+    --solid-fill: rgb(40 40 44 / .97);
+    --edge-hi: rgb(255 255 255 / .22);
+    --edge-lo: rgb(0 0 0 / .45);
+    --shadow: 0 14px 36px rgb(0 0 0 / .50), 0 2px 6px rgb(0 0 0 / .25);
+    --surface-bg:
+      radial-gradient(1500px 800px at 10% -20%, rgba(10, 132, 255, 0.18), transparent 60%),
+      radial-gradient(1200px 700px at 95% 10%, rgba(191, 90, 242, 0.12), transparent 55%),
+      radial-gradient(900px 700px at 50% 115%, rgba(50, 215, 75, 0.08), transparent 60%),
+      #05070a;
+    --card-bg: #0c1018;
+    --raised-bg: #161e2a;
+    --input-bg: rgba(22, 30, 42, 0.6);
+    --line-color: rgba(255, 255, 255, 0.08);
+    --line-bright: rgba(255, 255, 255, 0.14);
+  }
+
+  html.light {
+    /* Rich charcoal hierarchy instead of washed-out grey.
+       Contrast on #ffffff: label 16.9:1, label-2 7.7:1, label-3 4.6:1. */
+    --label: #16191e;
+    --label-2: #4a5260;
+    --label-3: #5f6773;
+    --separator: rgb(0 0 0 / .12);
+    --solid-fill: rgb(250 250 252 / .97);
+    --edge-hi: rgb(255 255 255 / .65);
+    --edge-lo: rgb(0 0 0 / .10);
+    --shadow: 0 12px 32px rgb(0 0 0 / .16), 0 2px 6px rgb(0 0 0 / .08);
+    --surface-bg:
+      radial-gradient(1500px 800px at 10% -20%, rgba(10, 110, 255, 0.12), transparent 60%),
+      radial-gradient(1200px 700px at 95% 10%, rgba(160, 60, 220, 0.08), transparent 55%),
+      radial-gradient(900px 700px at 50% 115%, rgba(20, 160, 60, 0.06), transparent 60%),
+      #f3f4f7;
+    --card-bg: #ffffff;
+    --raised-bg: #eef0f4;
+    --input-bg: rgba(255, 255, 255, 0.85);
+    --line-color: rgba(0, 0, 0, 0.10);
+    --line-bright: rgba(0, 0, 0, 0.18);
+    /* Vivid but AA-readable on white: accent 5.6:1, profit 5.4:1, loss 5.7:1, warn 5.6:1 */
+    --color-accent: #0062d6;
+    --color-profit: #0c7a35;
+    --color-loss: #c81e1e;
+    --color-warn: #8a5300;
+    --color-violet: #7c3aed;
+  }
+
+  html, body { min-height: 100%; }
+  body {
+    color: var(--label);
+    font-family: var(--font-sans);
+    background: var(--surface-bg);
+    background-attachment: fixed;
+    -webkit-font-smoothing: antialiased;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+  html { scrollbar-gutter: stable; }
+  ::selection { background: rgba(10, 132, 255, 0.4); color: inherit; }
+}
+
+@theme inline {
+  --color-surface: var(--surface-bg);
+  --color-card: var(--card-bg);
+  --color-raised: var(--raised-bg);
+  --color-line: var(--line-color);
+  --color-linebright: var(--line-bright);
+  --color-accent: var(--color-accent, #0a84ff);
+  --color-profit: var(--color-profit, #32d74b);
+  --color-loss: var(--color-loss, #ff453a);
+  --color-violet: var(--color-violet, #bf5af2);
+  --color-warn: var(--color-warn, #ff9f0a);
+}
+
+@layer components {
+  :root, html.dark, html.light {
+    --tint-alpha: .30;
+    --blur: 14px;
+    --saturate: 170%;
+    --ease-snappy: linear(0, 0.0027, 0.0102, 0.022, 0.0376, 0.0562, 0.0776, 0.1013, 0.1268, 0.1539, 0.1821, 0.2113, 0.2411, 0.2713, 0.3017, 0.3321, 0.3624, 0.3925, 0.4221, 0.4512, 0.4797, 0.5075, 0.5346, 0.5609, 0.5864, 0.6109, 0.6346, 0.6574, 0.6792, 0.7002, 0.7202, 0.7392, 0.7574, 0.7747, 0.7911, 0.8066, 0.8213, 0.8352, 0.8482, 0.8606, 0.8721, 0.883, 0.8932, 0.9027, 0.9116, 0.9199, 0.9277, 0.9348, 0.9415, 0.9477, 0.9534, 0.9587, 0.9636, 0.9681, 0.9722, 0.9759, 0.9794, 0.9825, 0.9854, 0.988, 1);
+    --dur-snappy: .356s;
+  }
+
+  .glass {
+    position: relative;
+    isolation: isolate;
+    border-radius: 16px;
+    color: var(--label);
+    background: var(--solid-fill);
+    box-shadow:
+      inset 1px 1px 0 var(--edge-hi),
+      inset -1px -1px 0 var(--edge-lo),
+      inset 0 0 0 .5px color-mix(in srgb, var(--label) 14%, transparent),
+      var(--shadow);
+  }
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .glass {
+      background: color-mix(in srgb, var(--solid-fill) 0%, transparent);
+      -webkit-backdrop-filter: blur(var(--blur)) saturate(var(--saturate));
+      backdrop-filter: blur(var(--blur)) saturate(var(--saturate));
+    }
+    html.dark .glass { background: rgb(28 28 32 / var(--tint-alpha)); }
+    html.light .glass { background: rgb(255 255 255 / var(--tint-alpha)); }
+  }
+  .glass--clear { --blur: 6px; --saturate: 140%; }
+  .glass.is-refracting { backdrop-filter: var(--refract) blur(1px) saturate(var(--saturate)); }
+  .glass::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(260px circle at var(--gx, 30%) var(--gy, 0%), color-mix(in srgb, var(--label) 22%, transparent), transparent 62%);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .glass, .glass.is-refracting {
+      background: var(--solid-fill);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+  }
+
+  .btn {
+    appearance: none;
+    border: 0;
+    cursor: pointer;
+    font: 500 13px/16px var(--font-sans);
+    color: var(--label);
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--label) 8%, transparent);
+    box-shadow: inset 0 0 0 .5px var(--separator), 0 1px 2px rgba(0,0,0,.12);
+    transition: transform var(--dur-snappy) var(--ease-snappy), background-color .15s ease;
+  }
+  .btn:hover { background: color-mix(in srgb, var(--label) 14%, transparent); }
+  .btn:active { transform: scale(.96); }
+  .btn.prominent { background: var(--color-accent); color: #fff; box-shadow: 0 4px 16px color-mix(in srgb, var(--color-accent) 40%, transparent); }
+  .btn:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+
+  .segmented {
+    position: relative;
+    display: inline-flex;
+    padding: 3px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--label) 10%, transparent);
+  }
+  .seg {
+    position: relative;
+    appearance: none;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    font: inherit;
+    font-weight: 500;
+    color: var(--label);
+    padding: 4px 12px;
+    border-radius: 999px;
+  }
+  .seg:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+  .seg .thumb {
+    position: absolute;
+    inset: 0;
+    border-radius: 999px;
+    background: var(--solid-fill);
+    box-shadow: 0 1px 2px rgba(0,0,0,.14), 0 2px 8px rgba(0,0,0,.10);
+  }
+  .seg-label { position: relative; z-index: 1; }
+
+  .text-body { font-size: 13px; line-height: 16px; }
+  .text-headline { font-size: 13px; line-height: 16px; font-weight: 700; }
+  .text-caption { font-size: 10px; line-height: 13px; }
+  .text-title3 { font-size: 15px; line-height: 20px; font-weight: 600; }
+  .text-title2 { font-size: 17px; line-height: 22px; }
+  .text-title1 { font-size: 22px; line-height: 26px; }
+  .text-large { font-size: 26px; line-height: 32px; }
+
+  .grid-bg {
+    background-image:
+      linear-gradient(color-mix(in srgb, var(--label) 4%, transparent) 1px, transparent 1px),
+      linear-gradient(90deg, color-mix(in srgb, var(--label) 4%, transparent) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+  .noise::before {
+    content: "";
+    position: absolute; inset: 0;
+    pointer-events: none;
+    opacity: .025;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  }
+  .animate-count { animation: countIn .45s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes countIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+  @keyframes pulseGlow { 0%,100% { opacity: .55; } 50% { opacity: 1; } }
+  .animate-float { animation: float 6s ease-in-out infinite; }
+  .animate-pulse-glow { animation: pulseGlow 2.6s ease-in-out infinite; }
+  .shimmer {
+    background: linear-gradient(90deg, transparent 0%, color-mix(in srgb, var(--label) 8%, transparent) 50%, transparent 100%);
+    background-size: 200% 100%;
+    animation: shimmer 2.4s linear infinite;
+  }
+  @keyframes shimmer { to { background-position: 200% 0; } }
+
+  /* ===== iOS-style liquid glass calendar ===== */
+  .ios-calendar .fc {
+    font-family: var(--font-sans);
+    --fc-border-color: var(--line-color);
+    --fc-page-bg-color: transparent;
+    --fc-neutral-bg-color: color-mix(in srgb, var(--label) 3%, transparent);
+    --fc-today-bg-color: color-mix(in srgb, var(--color-accent) 12%, transparent);
+    --fc-event-border-style: solid;
+    --fc-event-text-color: var(--label);
+    --fc-small-font-size: 0.85em;
+  }
+  .ios-calendar .fc .fc-toolbar { display: none; }
+  .ios-calendar .fc-theme-classic .fc-scrollgrid {
+    border: none;
+    border-radius: 20px;
+    overflow: hidden;
+  }
+  .ios-calendar .fc .fc-col-header-cell {
+    background: color-mix(in srgb, var(--label) 4%, transparent);
+    border: none;
+    padding: 8px 0;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--label-2);
+  }
+  .ios-calendar .fc .fc-daygrid-day {
+    transition: transform 0.35s var(--ease-snappy), background-color 0.2s ease;
+    border: 1px solid var(--line-color);
+    background: transparent;
+  }
+  .ios-calendar .fc .fc-daygrid-day:hover {
+    transform: scale(1.06);
+    z-index: 5;
+    background: color-mix(in srgb, var(--color-accent) 8%, transparent);
+    box-shadow: 0 8px 24px color-mix(in srgb, var(--color-accent) 18%, transparent);
+  }
+  .ios-calendar .fc .fc-daygrid-day-frame {
+    min-height: 72px;
+    padding: 4px 6px;
+  }
+  .ios-calendar .fc .fc-daygrid-day-number,
+  .ios-calendar .fc [aria-hidden="true"][class*="classic-"] {
+    font-family: var(--font-mono) !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    color: var(--label) !important;
+    padding: 2px 6px !important;
+  }
+  .ios-calendar .fc .fc-day-today .fc-daygrid-day-number {
+    background: var(--color-accent);
+    color: #fff;
+    border-radius: 999px;
+    padding: 2px 8px;
+    font-weight: 700;
+  }
+  .ios-calendar .fc .fc-day-other .fc-daygrid-day-number {
+    color: var(--label-3);
+  }
+  .ios-calendar .fc .fc-daygrid-event {
+    border-radius: 8px;
+    padding: 2px 6px;
+    font-size: 11px;
+    font-weight: 700;
+    font-family: var(--font-mono);
+    margin-top: 2px;
+    border-width: 1px;
+    transition: transform 0.2s var(--ease-snappy);
+  }
+  .ios-calendar .fc .fc-daygrid-event:hover {
+    transform: scale(1.04);
+  }
+  .ios-calendar .fc .fc-daygrid-more-link {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--color-accent);
+    padding: 2px 6px;
+  }
+  .ios-calendar .fc .fc-popover {
+    background: var(--solid-fill);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    backdrop-filter: blur(20px) saturate(180%);
+    border: 1px solid var(--separator);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    color: var(--label);
+  }
+  .ios-calendar .fc .fc-popover-header {
+    background: color-mix(in srgb, var(--label) 6%, transparent);
+    border-bottom: 1px solid var(--separator);
+    border-radius: 16px 16px 0 0;
+    padding: 8px 12px;
+    font-weight: 700;
+  }
+  .ios-calendar .fc .fc-popover-body { padding: 8px; }
+  .ios-calendar .fc .fc-popover .fc-daygrid-event { margin: 2px 0; }
+  .ios-calendar .fc .fc-daygrid-day.ios-hovered {
+    background: color-mix(in srgb, var(--color-accent) 6%, transparent);
+  }
+
+  /* explode on hover */
+  .ios-calendar .fc .fc-daygrid-day.ios-explode {
+    animation: iosExplode 0.45s var(--ease-snappy) both;
+  }
+  .ios-day-card:hover {
+    z-index: 10;
+    animation: iosExplode 0.45s var(--ease-snappy) both;
+    box-shadow: 0 8px 24px color-mix(in srgb, var(--color-accent) 22%, transparent);
+  }
+  @keyframes iosExplode {
+    0% { transform: scale(1); }
+    40% { transform: scale(1.18) rotate(2deg); }
+    100% { transform: scale(1) rotate(0deg); }
+  }
+
+  /* Reduce motion: no explode */
+  @media (prefers-reduced-motion: reduce) {
+    .ios-calendar .fc .fc-daygrid-day:hover { transform: none; }
+    .ios-calendar .fc .fc-daygrid-day.ios-explode { animation: none; }
+    .ios-day-card:hover { animation: none; box-shadow: none; }
+  }
+}
+
+/* Electron desktop shell: macOS-style rounded window surface.
+   The transparent BrowserWindow shows the desktop through the corners;
+   the body itself is the clipped, rounded app surface. */
+/* The HTML canvas AND body must be transparent so the rounded corners actually
+   reveal the desktop. The painted/clipped surface lives on #root: on Windows,
+   a frameless transparent BrowserWindow does not reliably clip the body's own
+   background to border-radius at the window edge, which leaves opaque square
+   corners. Moving the surface to #root makes the corner clipping effective. */
+html.electron,
+html.electron body {
+  background: transparent !important;
+  background-image: none !important;
+}
+html.electron body {
+  height: 100vh;
+  overflow: hidden;
+}
+html.electron #root {
+  height: 100%;
+  overflow: hidden;
+  border-radius: 12px;
+  /* --surface-bg holds the full gradient+base-color stack (used as background shorthand). */
+  background: var(--surface-bg);
+  /* subtle edge definition against light/dark desktops */
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--label) 10%, transparent);
+}
+/* A maximized window fills the screen - square corners, no gap. */
+html.electron.electron-max #root {
+  border-radius: 0;
+  box-shadow: none;
+}
+/* Scrolling stays inside the clipped window surface. */
+html.electron main {
+  overflow-y: auto;
+}
+
+/* Card primitives that follow the theme */
+.card-solid {
+  background: var(--card-bg);
+  border: 1px solid var(--line-color);
+  border-radius: 16px;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.12), 0 4px 12px rgba(0,0,0,0.08);
+}
+
+/* Calendar day numbers: must be outside @layer to override FullCalendar's unlayered styles */
+.ios-calendar [aria-hidden="true"][class*="classic-"] {
+  color: var(--label) !important;
+  font-weight: 700 !important;
+}
+
+/* Slim scrollbars */
+* { scrollbar-width: thin; scrollbar-color: var(--line-bright) transparent; }
+*::-webkit-scrollbar { width: 10px; height: 10px; }
+*::-webkit-scrollbar-track { background: transparent; }
+*::-webkit-scrollbar-thumb { background: var(--line-bright); border-radius: 999px; border: 2px solid transparent; background-clip: content-box; }
+*::-webkit-scrollbar-thumb:hover { background: var(--label-3); background-clip: content-box; }

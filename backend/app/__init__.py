@@ -1,0 +1,1 @@
+"""Trade Journal backend application package."""

@@ -1,0 +1,21 @@
+import { useEffect, useState } from "react";
+
+export function useMediaQuery(query: string): boolean {
+  const [matches, setMatches] = useState<boolean>(() =>
+    typeof window !== "undefined" ? window.matchMedia(query).matches : false
+  );
+  useEffect(() => {
+    const mq = window.matchMedia(query);
+    const update = () => setMatches(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, [query]);
+  return matches;
+}
+
+export const useReducedTransparency = () =>
+  useMediaQuery("(prefers-reduced-transparency: reduce)");
+
+export const useReducedMotion = () =>
+  useMediaQuery("(prefers-reduced-motion: reduce)");

@@ -1,0 +1,16 @@
+[Unit]
+Description=Trade Journal FastAPI
+After=network.target postgresql.service
+
+[Service]
+Type=simple
+User=tradejournal
+Group=tradejournal
+WorkingDirectory=/opt/trade-journal/backend
+EnvironmentFile=/etc/trade-journal/trade-journal.env
+ExecStart=/opt/trade-journal/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 2
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
