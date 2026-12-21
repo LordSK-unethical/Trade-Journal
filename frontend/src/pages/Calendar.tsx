@@ -178,27 +178,40 @@ export default function CalendarPage() {
                   const trades = Number(info?.trades ?? 0);
                   const pnl = Number(info?.pnl ?? 0);
                   const isToday = day.iso === todayIso;
-                  const dotColor = pnl > 0 ? "#0a84ff" : pnl < 0 ? "#d92626" : "#6e7683";
+                  const dotColor = pnl > 0 ? "var(--color-profit)" : pnl < 0 ? "var(--color-loss)" : "#6e7683";
                   const dotCount = Math.min(trades, DOT_POS.length);
                   const isSelected = selected?.date === day.iso;
+                  const pnlTone =
+                    pnl > 0
+                      ? "border-profit/30 bg-profit/10 hover:border-profit/50"
+                      : pnl < 0
+                        ? "border-loss/30 bg-loss/10 hover:border-loss/50"
+                        : "border-line bg-raised/40 hover:border-linebright";
 
                   return (
                     <button
                       key={day.iso}
                       onClick={() => handleDateClick(day.iso)}
-                      className={`ios-day-card group relative z-0 flex min-h-[52px] flex-col items-start overflow-hidden rounded-xl border bg-raised/40 p-1.5 text-left transition-colors md:min-h-[76px] md:p-2 ${
-                        isSelected ? "border-accent/60 ring-1 ring-accent/40" : "border-line hover:border-linebright"
+                      className={`ios-day-card group relative z-0 flex min-h-[52px] flex-col items-start overflow-hidden rounded-xl border p-1.5 text-left transition-colors md:min-h-[76px] md:p-2 ${pnlTone} ${
+                        isSelected ? "ring-1 ring-accent/40" : ""
                       } ${!day.inMonth ? "opacity-40" : ""}`}
-                      title={day.iso}
+                      title={trades > 0 ? `${day.iso} · ${money(pnl, true)}` : day.iso}
                     >
                       {day.inMonth && (
-                        <span className={`text-[11px] font-semibold leading-none md:text-xs ${
-                          isToday ? "text-accent" : "text-[color:var(--label-2)] group-hover:text-[color:var(--label)]"
-                        }`}>
-                          {day.date.getDate()}
+                        <span className="flex items-center gap-1 leading-none">
+                          <span className={`text-[11px] font-semibold leading-none md:text-xs ${
+                            isToday ? "text-accent" : "text-[color:var(--label-2)] group-hover:text-[color:var(--label)]"
+                          }`}>
+                            {day.date.getDate()}
+                          </span>
+                          {isToday && <span className="h-1 w-1 rounded-full bg-accent" />}
                         </span>
                       )}
-                      {isToday && <span className="mt-1 h-1 w-1 rounded-full bg-accent" />}
+                      {day.inMonth && trades > 0 && (
+                        <span className={`mt-0.5 max-w-full truncate text-[9px] font-bold leading-none tabular-nums md:mt-1 md:text-[11px] ${moneyTone(pnl)}`}>
+                          {money(pnl, true)}
+                        </span>
+                      )}
 
                       {dotCount > 0 && (
                         <span className="pointer-events-none absolute inset-0">
@@ -236,10 +249,10 @@ export default function CalendarPage() {
         {/* Legend */}
         <div className="mt-5 flex items-center justify-center gap-6 text-xs text-[color:var(--label-2)]">
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-[#0a84ff]" /> Profit
+            <span className="h-2 w-2 rounded-full bg-profit" /> Profit
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-[#d92626]" /> Loss
+            <span className="h-2 w-2 rounded-full bg-loss" /> Loss
           </span>
         </div>
         {Number(data?.closed_without_date) > 0 && (

@@ -14,6 +14,10 @@ export default defineConfig({
     alias: { "@": path.resolve(import.meta.dirname, "./src") },
   },
   server: {
+    watch: {
+      // electron-builder output: watching it spams reloads and locks files (EBUSY).
+      ignored: ["**/release/**"],
+    },
     proxy: {
       "/api": apiTarget,
     },

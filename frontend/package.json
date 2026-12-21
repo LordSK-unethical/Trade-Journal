@@ -14,7 +14,8 @@
     "preview": "vite preview",
     "electron": "electron .",
     "electron:start": "npm run build && electron .",
-    "electron:dist": "npm run build && electron-builder --win"
+    "electron:dist": "npm run build && electron-builder --win",
+    "release:watch": "node scripts/watch-release.mjs"
   },
   "build": {
     "appId": "com.tradejournal.desktop",
