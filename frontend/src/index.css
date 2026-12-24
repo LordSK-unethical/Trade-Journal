@@ -14,6 +14,7 @@
   --color-warn: #ff9f0a;
   --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+  --titlebar-height: 44px;
 }
 
 @layer base {
@@ -374,11 +375,8 @@ html.electron body {
 html.electron #root {
   height: 100%;
   overflow: hidden;
-  border-radius: 12px;
-  /* --surface-bg holds the full gradient+base-color stack (used as background shorthand). */
+  /* Native window corners/shadow are used; no CSS rounding/shadow here. */
   background: var(--surface-bg);
-  /* subtle edge definition against light/dark desktops */
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--label) 10%, transparent);
 }
 /* A maximized window fills the screen - square corners, no gap. */
 html.electron.electron-max #root {
@@ -416,3 +414,6 @@ html.electron main {
 *::-webkit-scrollbar-track { background: transparent; }
 *::-webkit-scrollbar-thumb { background: var(--line-bright); border-radius: 999px; border: 2px solid transparent; background-clip: content-box; }
 *::-webkit-scrollbar-thumb:hover { background: var(--label-3); background-clip: content-box; }
+
+/* Dim the custom title bar when the window loses focus. */
+html.window-blur .titlebar { opacity: 0.55; }

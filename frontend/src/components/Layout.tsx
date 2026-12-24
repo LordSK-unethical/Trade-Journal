@@ -41,8 +41,8 @@ export default function Layout() {
   const ThemeIcon = theme === "system" ? Monitor : theme === "light" ? Sun : Moon;
 
   return (
-    <div className={`${isDesktop ? "flex h-screen flex-col overflow-hidden pt-8 md:flex-row" : "min-h-screen md:flex"}`}>
-      <aside className={`sticky ${isDesktop ? "top-8 h-[calc(100vh-2rem)]" : "top-0 h-screen"} hidden w-64 shrink-0 flex-col p-3 md:flex`}>
+    <div className={`${isDesktop ? "flex h-screen flex-col overflow-hidden pt-[var(--titlebar-height)] md:flex-row" : "min-h-screen md:flex"}`}>
+      <aside className={`sticky ${isDesktop ? "top-[var(--titlebar-height)] h-[calc(100vh-var(--titlebar-height))]" : "top-0 h-screen"} hidden w-64 shrink-0 flex-col p-3 md:flex`}>
         <GlassPanel refract radius={20} className="flex h-full flex-col p-4">
           <div className="flex items-center gap-3 pb-6">
             <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent text-white shadow-[0_4px_16px_color-mix(in_srgb,var(--color-accent)_40%,transparent)]">
