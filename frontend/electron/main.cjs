@@ -59,9 +59,14 @@ async function createWindow() {
   win.once("ready-to-show", () => { clearTimeout(showTimeout); if (win) win.show(); });
 
   // Keep the renderer in sync with the window state (square corners when maximized).
-  win.on("maximize", () => win.webContents.send("win:state", true));
-  win.on("unmaximize", () => win.webContents.send("win:state", false));
-  win.webContents.on("did-finish-load", () => { if (win) win.webContents.send("win:state", win.isMaximized()); });
+  const syncMaximized = (maximized) => {
+    if (!win) return;
+    win.webContents.send("win:state", maximized);
+    win.webContents.executeJavaScript(`document.documentElement.classList.toggle("electron-max", ${maximized});`).catch(() => {});
+  };
+  win.on("maximize", () => syncMaximized(true));
+  win.on("unmaximize", () => syncMaximized(false));
+  win.webContents.on("did-finish-load", () => { if (win) syncMaximized(win.isMaximized()); });
 
   win.loadURL(`http://127.0.0.1:${port}/`);
 

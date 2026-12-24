@@ -384,6 +384,12 @@ html.electron #root {
 html.electron.electron-max #root {
   border-radius: 0;
   box-shadow: none;
+  margin: 0;
+  inset: 0;
+}
+html.electron.electron-max body {
+  margin: 0;
+  padding: 0;
 }
 /* Scrolling stays inside the clipped window surface. */
 html.electron main {
