@@ -5,7 +5,7 @@ import { useAccounts } from "../lib/accounts";
 import { Card, EmptyState, PageHeader, Pnl } from "../components/ui";
 import { btnGhostCls, btnPrimaryCls, inputCls, labelCls } from "../lib/ui";
 import { errorMessage } from "../lib/api";
-import { Briefcase, Plus, Trash2, Upload, X } from "lucide-react";
+import { ArrowDown, ArrowUp, Briefcase, Plus, Trash2, Upload, X } from "lucide-react";
 
 
 type SortKey = "win_rate" | "total_pnl" | "max_drawdown";
@@ -100,16 +100,34 @@ export default function AccountsPage() {
       </PageHeader>
 
       <Card className="flex flex-wrap items-center gap-3 p-4">
-        <div className="text-xs font-bold uppercase tracking-[0.16em] text-[color:var(--label-2)]">Sort by</div>
-        <select value={sortKey} onChange={(e) => setSortKey(e.target.value as SortKey)} className={`${inputCls} w-auto`}>
-          <option value="total_pnl">PNL</option>
-          <option value="win_rate">Win rate</option>
-          <option value="max_drawdown">Max drawdown</option>
-        </select>
-        <select value={sortDir} onChange={(e) => setSortDir(e.target.value as "asc" | "desc")} className={`${inputCls} w-auto`}>
-          <option value="desc">Desc</option>
-          <option value="asc">Asc</option>
-        </select>
+        <div className="text-xs font-bold uppercase tracking-[0.16em] text-[color:var(--label-2)]">Sort</div>
+        <div className="inline-flex items-center rounded-xl border border-line bg-raised/60 p-1">
+          {([
+            { key: "total_pnl", label: "PNL" },
+            { key: "win_rate", label: "Win rate" },
+            { key: "max_drawdown", label: "Max DD" },
+          ] as const).map((opt) => (
+            <button
+              key={opt.key}
+              onClick={() => setSortKey(opt.key)}
+              className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                sortKey === opt.key
+                  ? "bg-card text-[color:var(--label)] shadow-sm"
+                  : "text-[color:var(--label-2)] hover:text-[color:var(--label)]"
+              }`}
+            >
+              {opt.label}
+            </button>
+          ))}
+        </div>
+        <button
+          onClick={() => setSortDir((d) => (d === "asc" ? "desc" : "asc"))}
+          title={sortDir === "asc" ? "Ascending" : "Descending"}
+          className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-raised/60 px-3 py-2 text-xs font-semibold text-[color:var(--label-2)] transition hover:border-linebright hover:text-[color:var(--label)]"
+        >
+          {sortDir === "asc" ? <ArrowUp size={14} /> : <ArrowDown size={14} />}
+          {sortDir === "asc" ? "Asc" : "Desc"}
+        </button>
         <div className="ml-auto text-xs text-[color:var(--label-3)]">{accounts.length} account{accounts.length === 1 ? "" : "s"}</div>
       </Card>
 
