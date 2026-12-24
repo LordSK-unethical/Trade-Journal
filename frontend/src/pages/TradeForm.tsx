@@ -52,7 +52,7 @@ export default function TradeForm() {
   const navg = useNavigate();
   const qc = useQueryClient();
   const { selectedId } = useAccounts();
-  const [files, setFiles] = useState<FileList | null>(null);
+  const [files, setFiles] = useState<File[]>([]);
 
   const existingQ = useQuery({
     queryKey: ["trade", id],
@@ -60,6 +60,27 @@ export default function TradeForm() {
     enabled: isEdit,
   });
   const existing = existingQ.data;
+
+  // Allow pasting screenshots directly from the clipboard.
+  useEffect(() => {
+    const onPaste = (e: ClipboardEvent) => {
+      const items = e.clipboardData?.items;
+      if (!items) return;
+      const pasted: File[] = [];
+      for (let i = 0; i < items.length; i++) {
+        const it = items[i];
+        if (it.type && it.type.startsWith("image/")) {
+          const f = it.getAsFile();
+          if (f) pasted.push(f);
+        }
+      }
+      if (pasted.length) {
+        setFiles((prev) => [...prev, ...pasted]);
+      }
+    };
+    window.addEventListener("paste", onPaste);
+    return () => window.removeEventListener("paste", onPaste);
+  }, []);
 
   const { register, handleSubmit, reset, watch } = useForm<any>({
     resolver: zodResolver(schema),
@@ -99,10 +120,10 @@ export default function TradeForm() {
       if (selectedId) payload.account_id = selectedId;
       const r = await api.post("/trades", payload);
       const tid = r.data.id;
-      if (files) {
-        for (let i = 0; i < files.length; i++) {
+      if (files.length) {
+        for (const f of files) {
           const fd = new FormData();
-          fd.append("file", files[i]);
+          fd.append("file", f);
           await api.post(`/trades/${tid}/screenshots`, fd);
         }
       }
@@ -123,10 +144,10 @@ export default function TradeForm() {
       payload.opened_at = toIsoInstant(payload.opened_at);
       payload.closed_at = toIsoInstant(payload.closed_at);
       await api.patch(`/trades/${id}`, payload);
-      if (files) {
-        for (let i = 0; i < files.length; i++) {
+      if (files.length) {
+        for (const f of files) {
           const fd = new FormData();
-          fd.append("file", files[i]);
+          fd.append("file", f);
           await api.post(`/trades/${id}/screenshots`, fd);
         }
       }
@@ -279,7 +300,7 @@ export default function TradeForm() {
                 multiple
                 accept="image/*"
                 className="hidden"
-                onChange={(e) => setFiles(e.target.files)}
+                onChange={(e) => setFiles(Array.from(e.target.files || []))}
               />
             </label>
           </div>
