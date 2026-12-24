@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { useAccounts } from "../lib/accounts";
-import { inputCls } from "../lib/ui";
+import Dropdown from "./Dropdown";
 
 export default function AccountSelector({ className = "" }: { className?: string }) {
   const { accounts, selectedId, setSelectedId } = useAccounts();
@@ -12,14 +12,11 @@ export default function AccountSelector({ className = "" }: { className?: string
     );
   }
   return (
-    <select
-      value={selectedId ?? ""}
-      onChange={(e) => setSelectedId(Number(e.target.value))}
-      className={`${inputCls} w-auto min-w-[160px] ${className}`}
-    >
-      {accounts.map((a) => (
-        <option key={a.id} value={a.id}>{a.name}</option>
-      ))}
-    </select>
+    <Dropdown
+      value={selectedId != null ? String(selectedId) : ""}
+      options={accounts.map((a) => ({ value: String(a.id), label: a.name }))}
+      onChange={(v) => setSelectedId(Number(v))}
+      className={`w-auto min-w-[160px] ${className}`}
+    />
   );
 }

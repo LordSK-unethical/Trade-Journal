@@ -1,6 +1,7 @@
 import React from "react";
 import { useMemo, useState } from "react";
 import { Card, PageHeader } from "../components/ui";
+import Dropdown from "../components/Dropdown";
 import { inputCls, labelCls } from "../lib/ui";
 import { Info, X } from "lucide-react";
 
@@ -177,12 +178,13 @@ export default function CalculatorPage() {
       <PageHeader eyebrow="Tools" title="Calculators" subtitle="Forex calculators for position sizing, risk, and analysis." />
 
       <Card className="flex flex-wrap items-center gap-3 p-4">
-        <label htmlFor="calc-select" className="text-xs font-bold uppercase tracking-[0.16em] text-[color:var(--label-2)]">Calculator</label>
-        <select id="calc-select" className={`${inputCls} w-auto min-w-[260px]`} value={selected} onChange={(e) => setSelected(e.target.value)}>
-          {CALCS.map((c) => (
-            <option key={c.id} value={c.id}>{c.label}</option>
-          ))}
-        </select>
+        <span className="text-xs font-bold uppercase tracking-[0.16em] text-[color:var(--label-2)]">Calculator</span>
+        <Dropdown
+          value={selected}
+          options={CALCS.map((c) => ({ value: c.id, label: c.label }))}
+          onChange={setSelected}
+          className="min-w-[260px]"
+        />
         <button
           onClick={() => setInfoOpen(true)}
           title="How and why to use this calculator"
