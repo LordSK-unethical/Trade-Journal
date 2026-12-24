@@ -1,4 +1,4 @@
-import React from "react";
+import React, { Suspense, lazy } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { AuthProvider, useAuth } from "./lib/auth";
@@ -6,13 +6,13 @@ import { AccountsProvider } from "./lib/accounts";
 import Layout from "./components/Layout";
 import TitleBar from "./components/TitleBar";
 import Login from "./pages/Login";
-import Dashboard from "./pages/Dashboard";
-import Trades from "./pages/Trades";
-import TradeForm from "./pages/TradeForm";
-import TradeDetail from "./pages/TradeDetail";
-import CalendarPage from "./pages/Calendar";
-import Settings from "./pages/Settings";
-import Accounts from "./pages/Accounts";
+const Dashboard = lazy(() => import("./pages/Dashboard"));
+const Trades = lazy(() => import("./pages/Trades"));
+const TradeForm = lazy(() => import("./pages/TradeForm"));
+const TradeDetail = lazy(() => import("./pages/TradeDetail"));
+const CalendarPage = lazy(() => import("./pages/Calendar"));
+const Settings = lazy(() => import("./pages/Settings"));
+const Accounts = lazy(() => import("./pages/Accounts"));
 
 const qc = new QueryClient();
 
@@ -30,6 +30,7 @@ export default function App() {
         <TitleBar />
         <BrowserRouter>
           <AccountsProvider>
+            <Suspense fallback={<div className="flex min-h-screen items-center justify-center text-sm text-[color:var(--label-2)]"><span className="animate-pulse">Loading...</span></div>}>
             <Routes>
               <Route path="/login" element={<Login />} />
               <Route element={<Guard><Layout /></Guard>}>
@@ -43,6 +44,7 @@ export default function App() {
                 <Route path="/settings" element={<Settings />} />
               </Route>
             </Routes>
+            </Suspense>
           </AccountsProvider>
         </BrowserRouter>
       </AuthProvider>
