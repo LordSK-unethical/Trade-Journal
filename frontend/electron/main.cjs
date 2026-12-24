@@ -66,7 +66,6 @@ async function createWindow() {
 
   const isWin = process.platform === "win32";
   const isMac = process.platform === "darwin";
-  const mica = isWin && isMicaSupported();
   const saved = loadWindowState();
 
   const windowOptions = {
@@ -97,13 +96,7 @@ async function createWindow() {
       symbolColor: "#ffffff",
       height: 44,
     };
-    if (mica) {
-      windowOptions.backgroundMaterial = "mica";
-      windowOptions.transparent = true;
-      windowOptions.backgroundColor = "#00000000";
-    } else {
-      windowOptions.backgroundColor = "#0F172A";
-    }
+    windowOptions.backgroundColor = "#0F172A";
   } else if (isMac) {
     windowOptions.titleBarStyle = "hidden";
     windowOptions.backgroundColor = "#0F172A";
@@ -118,10 +111,6 @@ async function createWindow() {
   if (isMac) {
     try { win.setWindowButtonVisibility(false); } catch {}
   }
-  if (isWin && !mica) {
-    // native rounded corners on Windows 11
-  }
-
   // persist bounds
   win.on("close", () => saveWindowState(win));
 
