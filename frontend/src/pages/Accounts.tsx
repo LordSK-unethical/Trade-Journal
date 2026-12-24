@@ -12,7 +12,7 @@ type SortKey = "win_rate" | "total_pnl" | "max_drawdown";
 
 export default function AccountsPage() {
   const qc = useQueryClient();
-  const { accounts, loading, refresh, setSelectedId } = useAccounts();
+  const { accounts, loading, refresh, setSelectedId, selectedId } = useAccounts();
   const [sortKey, setSortKey] = useState<SortKey>("total_pnl");
   const [sortDir, setSortDir] = useState<"asc" | "desc">("desc");
   const [showCreate, setShowCreate] = useState(false);
@@ -160,7 +160,12 @@ export default function AccountsPage() {
               </div>
               <div className="mt-3 flex items-center justify-between text-xs text-[color:var(--label-3)]">
                 <span>{a.trade_count} trades</span>
-                <button onClick={() => setSelectedId(a.id)} className="font-medium text-accent hover:underline">Select</button>
+                <div className="flex items-center gap-2">
+                  {accounts.find((x) => x.id === a.id) && selectedId === a.id && (
+                    <span className="rounded-full bg-accent/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-accent">Selected</span>
+                  )}
+                  <button onClick={() => setSelectedId(a.id)} className="font-medium text-accent hover:underline">Select</button>
+                </div>
               </div>
             </Card>
           ))}
@@ -168,10 +173,10 @@ export default function AccountsPage() {
       )}
 
       {showCreate && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="w-full max-w-lg rounded-2xl border border-line bg-card p-6 shadow-xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={() => !creating && setShowCreate(false)}>
+          <div role="dialog" aria-modal="true" aria-labelledby="new-account-title" className="w-full max-w-lg rounded-2xl border border-line bg-card p-6 shadow-xl" onClick={(e) => e.stopPropagation()}>
             <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-lg font-bold text-[color:var(--label)]">New account</h2>
+              <h2 id="new-account-title" className="text-lg font-bold text-[color:var(--label)]">New account</h2>
               <button onClick={() => setShowCreate(false)} className="flex h-8 w-8 items-center justify-center rounded-lg text-[color:var(--label-3)] hover:bg-raised">
                 <X size={16} />
               </button>
@@ -179,13 +184,13 @@ export default function AccountsPage() {
 
             <div className="space-y-4">
               <div>
-                <label className={labelCls}>Account name</label>
-                <input className={inputCls} value={name} onChange={(e) => setName(e.target.value)} placeholder="My account" />
+                <label htmlFor="acct-name" className={labelCls}>Account name</label>
+                <input id="acct-name" className={inputCls} value={name} onChange={(e) => setName(e.target.value)} placeholder="My account" />
               </div>
 
               <div>
-                <label className={labelCls}>Operation mode</label>
-                <select className={inputCls} value={mode} onChange={(e) => setMode(e.target.value as any)}>
+                <label htmlFor="acct-mode" className={labelCls}>Operation mode</label>
+                <select id="acct-mode" className={inputCls} value={mode} onChange={(e) => setMode(e.target.value as any)}>
                   <option value="manual">Manual trade entry</option>
                   <option value="automatic">Automatic (MT5 HTML report)</option>
                 </select>
@@ -194,21 +199,21 @@ export default function AccountsPage() {
               {mode === "manual" ? (
                 <>
                   <div>
-                    <label className={labelCls}>Account ID (optional)</label>
-                    <input className={inputCls} value={accountId} onChange={(e) => setAccountId(e.target.value)} placeholder="e.g. 12345" />
+                    <label htmlFor="acct-id" className={labelCls}>Account ID (optional)</label>
+                    <input id="acct-id" className={inputCls} value={accountId} onChange={(e) => setAccountId(e.target.value)} placeholder="e.g. 12345" />
                   </div>
                   <div>
-                    <label className={labelCls}>Broker (optional)</label>
-                    <input className={inputCls} value={broker} onChange={(e) => setBroker(e.target.value)} placeholder="Broker name" />
+                    <label htmlFor="acct-broker" className={labelCls}>Broker (optional)</label>
+                    <input id="acct-broker" className={inputCls} value={broker} onChange={(e) => setBroker(e.target.value)} placeholder="Broker name" />
                   </div>
                 </>
               ) : (
                 <div>
-                  <label className={labelCls}>MT5 HTML report</label>
+                  <label htmlFor="acct-file" className={labelCls}>MT5 HTML report</label>
                   <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-dashed border-linebright bg-raised/40 px-4 py-3 text-sm text-[color:var(--label-2)] hover:border-accent/50">
                     <Upload size={16} />
                     <span>{file ? file.name : "Choose .html file"}</span>
-                    <input type="file" accept=".html,text/html" className="hidden" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+                    <input id="acct-file" type="file" accept=".html,text/html" className="hidden" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
                   </label>
                 </div>
               )}
@@ -234,7 +239,7 @@ export default function AccountsPage() {
 
               <div className="flex justify-end gap-2 pt-2">
                 <button onClick={() => setShowCreate(false)} className={btnGhostCls}>Cancel</button>
-                <button onClick={handleCreate} disabled={creating || !name.trim() && mode === "manual"} className={btnPrimaryCls}>
+                <button onClick={handleCreate} disabled={creating || !name.trim() || (mode === "automatic" && !file)} className={btnPrimaryCls}>
                   {creating ? "Creating..." : "Create"}
                 </button>
               </div>
