@@ -96,11 +96,10 @@ export default function Trades() {
               </tr>
             </thead>
             <tbody>
-              {items.map((t: any, i: number) => (
+              {items.map((t: any) => (
                 <tr
                   key={t.id}
-                  style={{ animationDelay: `${i * 30}ms` }}
-                  className="animate-count border-b border-line/40 transition last:border-0 hover:bg-white/[0.03]"
+                  className="border-b border-line/40 transition-colors last:border-0 hover:bg-white/[0.03]"
                 >
                   <td className="px-5 py-4">
                     <Link to={`/trades/${t.id}`} className="font-bold text-[color:var(--label)] transition hover:text-accent">

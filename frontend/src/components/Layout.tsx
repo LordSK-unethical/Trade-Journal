@@ -145,7 +145,7 @@ export default function Layout() {
         </nav>
       </header>
 
-      <main className="relative min-h-0 min-w-0 flex-1 overflow-y-auto px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
+      <main className="relative min-h-0 min-w-0 flex-1 overflow-y-auto px-4 py-6 sm:px-6 lg:px-10 lg:py-8 transform-gpu">
         <div className="mx-auto w-full max-w-[1400px]">
           {/* Page-level boundary: a broken page keeps the navigation usable. */}
           <ErrorBoundary scope="page">
