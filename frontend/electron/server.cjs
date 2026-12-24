@@ -74,7 +74,6 @@ function startServer({ distDir, apiOrigin, port = 0 }) {
         }
         res.end(JSON.stringify({ detail: `Cannot reach backend at ${apiOrigin}` }));
       });
-      req.on("close", () => { try { upstream.destroy(); } catch {} });
       req.pipe(upstream);
       return;
     }
