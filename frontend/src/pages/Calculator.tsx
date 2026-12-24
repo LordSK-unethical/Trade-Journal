@@ -2,7 +2,7 @@ import React from "react";
 import { useMemo, useState } from "react";
 import { Card, PageHeader } from "../components/ui";
 import { inputCls, labelCls } from "../lib/ui";
-
+import { Info, X } from "lucide-react";
 
 function n(v: string): number {
   const x = Number(v);
@@ -27,7 +27,27 @@ function Out({ label, value }: { label: string; value: React.ReactNode }) {
   );
 }
 
+const CALCS = [
+  { id: "position", label: "Position Size / Lot Size", info: "Position Size Calculator: determines how many lots to trade based on your account balance, risk percentage, stop-loss distance, and pip value. Use it to keep risk consistent across trades." },
+  { id: "pip", label: "Pip Value", info: "Pip Calculator: calculates the monetary value of one pip for a given lot size and instrument. Use it to understand how much each pip movement is worth in your account currency." },
+  { id: "margin", label: "Margin", info: "Margin Calculator: estimates the margin required to open a position. Use it to ensure you have enough free margin and avoid margin calls." },
+  { id: "fib", label: "Fibonacci Levels", info: "Fibonacci Calculator: generates retracement and extension levels from a high and low. Use them to identify potential support/resistance and profit targets." },
+  { id: "pivot", label: "Pivot Points", info: "Pivot Point Calculator: computes pivot and support/resistance levels from the previous period's high, low, and close. Use them to plan entries and exits." },
+  { id: "ror", label: "Risk of Ruin", info: "Risk of Ruin Calculator: estimates the probability of losing a large portion of capital given win rate and risk per trade. Use it to size risk sustainably." },
+  { id: "compound", label: "Compounding", info: "Compounding Calculator: projects account growth over repeated trades. Use it to understand the effect of consistent returns." },
+  { id: "drawdown", label: "Drawdown", info: "Drawdown Calculator: measures the decline from a peak balance. Use it to assess risk tolerance and strategy resilience." },
+  { id: "leverage", label: "Leverage", info: "Leverage Calculator: shows maximum position size and margin required for a given leverage. Use it to manage exposure." },
+  { id: "profit", label: "Profit", info: "Profit Calculator: estimates trade profit from entry/exit, size, and direction. Use it to set targets before executing." },
+  { id: "rebate", label: "Rebate", info: "Rebate Calculator: estimates rebates earned from trading volume. Use it to track additional income from broker programs." },
+  { id: "swap", label: "Swap / Rollover", info: "Swap Calculator: estimates overnight financing costs or gains. Use it to plan holding periods." },
+  { id: "consistency", label: "Consistency (Prop)", info: "Consistency Calculator: compares your best day to total profit for prop-firm rules. Use it to stay compliant with consistency requirements." },
+  { id: "converter", label: "Currency Converter", info: "Currency Converter: converts amounts between currencies using a given rate. Use it for quick FX conversions." },
+];
+
 export default function CalculatorPage() {
+  const [selected, setSelected] = useState("position");
+  const [infoOpen, setInfoOpen] = useState(false);
+
   // Position size / lot size
   const [psBalance, setPsBalance] = useState("10000");
   const [psRisk, setPsRisk] = useState("1");
@@ -150,11 +170,30 @@ export default function CalculatorPage() {
   const csPass = csScore <= n(csRule);
   const ccResult = n(ccAmount) * n(ccRate);
 
+  const info = CALCS.find((c) => c.id === selected)?.info || "";
+
   return (
     <div className="space-y-6">
       <PageHeader eyebrow="Tools" title="Calculators" subtitle="Forex calculators for position sizing, risk, and analysis." />
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+      <Card className="flex flex-wrap items-center gap-3 p-4">
+        <label htmlFor="calc-select" className="text-xs font-bold uppercase tracking-[0.16em] text-[color:var(--label-2)]">Calculator</label>
+        <select id="calc-select" className={`${inputCls} w-auto min-w-[260px]`} value={selected} onChange={(e) => setSelected(e.target.value)}>
+          {CALCS.map((c) => (
+            <option key={c.id} value={c.id}>{c.label}</option>
+          ))}
+        </select>
+        <button
+          onClick={() => setInfoOpen(true)}
+          title="How and why to use this calculator"
+          className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-line bg-raised/60 text-[color:var(--label-2)] transition hover:border-linebright hover:text-[color:var(--label)]"
+        >
+          <Info size={16} />
+        </button>
+        <div className="ml-auto text-xs text-[color:var(--label-3)]">Select one calculator at a time</div>
+      </Card>
+
+      {selected === "position" && (
         <Card className="p-5 space-y-3">
           <h2 className="text-sm font-bold text-[color:var(--label)]">Position Size / Lot Size</h2>
           <div className="grid grid-cols-2 gap-3">
@@ -165,7 +204,9 @@ export default function CalculatorPage() {
           </div>
           <Out label="Position size (lots)" value={psLots.toFixed(4)} />
         </Card>
+      )}
 
+      {selected === "pip" && (
         <Card className="p-5 space-y-3">
           <h2 className="text-sm font-bold text-[color:var(--label)]">Pip Value</h2>
           <div className="grid grid-cols-2 gap-3">
@@ -176,7 +217,9 @@ export default function CalculatorPage() {
           </div>
           <Out label="Pip value" value={pipValue.toFixed(4)} />
         </Card>
+      )}
 
+      {selected === "margin" && (
         <Card className="p-5 space-y-3">
           <h2 className="text-sm font-bold text-[color:var(--label)]">Margin</h2>
           <div className="grid grid-cols-2 gap-3">
@@ -187,7 +230,9 @@ export default function CalculatorPage() {
           </div>
           <Out label="Required margin" value={margin.toFixed(2)} />
         </Card>
+      )}
 
+      {selected === "fib" && (
         <Card className="p-5 space-y-3">
           <h2 className="text-sm font-bold text-[color:var(--label)]">Fibonacci Levels</h2>
           <div className="grid grid-cols-2 gap-3">
@@ -203,7 +248,9 @@ export default function CalculatorPage() {
             ))}
           </div>
         </Card>
+      )}
 
+      {selected === "pivot" && (
         <Card className="p-5 space-y-3">
           <h2 className="text-sm font-bold text-[color:var(--label)]">Pivot Points</h2>
           <div className="grid grid-cols-3 gap-3">
@@ -220,7 +267,9 @@ export default function CalculatorPage() {
             ))}
           </div>
         </Card>
+      )}
 
+      {selected === "ror" && (
         <Card className="p-5 space-y-3">
           <h2 className="text-sm font-bold text-[color:var(--label)]">Risk of Ruin</h2>
           <div className="grid grid-cols-3 gap-3">
@@ -230,7 +279,9 @@ export default function CalculatorPage() {
           </div>
           <Out label="Risk of ruin %" value={`${ror.toFixed(2)}%`} />
         </Card>
+      )}
 
+      {selected === "compound" && (
         <Card className="p-5 space-y-3">
           <h2 className="text-sm font-bold text-[color:var(--label)]">Compounding</h2>
           <div className="grid grid-cols-3 gap-3">
@@ -240,7 +291,9 @@ export default function CalculatorPage() {
           </div>
           <Out label="Final balance" value={cmpFinal.toFixed(2)} />
         </Card>
+      )}
 
+      {selected === "drawdown" && (
         <Card className="p-5 space-y-3">
           <h2 className="text-sm font-bold text-[color:var(--label)]">Drawdown</h2>
           <div className="grid grid-cols-2 gap-3">
@@ -252,7 +305,9 @@ export default function CalculatorPage() {
             <Out label="Drawdown %" value={`${ddPct.toFixed(2)}%`} />
           </div>
         </Card>
+      )}
 
+      {selected === "leverage" && (
         <Card className="p-5 space-y-3">
           <h2 className="text-sm font-bold text-[color:var(--label)]">Leverage</h2>
           <div className="grid grid-cols-3 gap-3">
@@ -265,7 +320,9 @@ export default function CalculatorPage() {
             <Out label="Margin required" value={lvMargin.toFixed(2)} />
           </div>
         </Card>
+      )}
 
+      {selected === "profit" && (
         <Card className="p-5 space-y-3">
           <h2 className="text-sm font-bold text-[color:var(--label)]">Profit</h2>
           <div className="grid grid-cols-2 gap-3">
@@ -282,7 +339,9 @@ export default function CalculatorPage() {
           </div>
           <Out label="Estimated profit" value={pfProfit.toFixed(2)} />
         </Card>
+      )}
 
+      {selected === "rebate" && (
         <Card className="p-5 space-y-3">
           <h2 className="text-sm font-bold text-[color:var(--label)]">Rebate</h2>
           <div className="grid grid-cols-2 gap-3">
@@ -291,7 +350,9 @@ export default function CalculatorPage() {
           </div>
           <Out label="Rebate" value={rebate.toFixed(2)} />
         </Card>
+      )}
 
+      {selected === "swap" && (
         <Card className="p-5 space-y-3">
           <h2 className="text-sm font-bold text-[color:var(--label)]">Swap / Rollover</h2>
           <div className="grid grid-cols-2 gap-3">
@@ -302,7 +363,9 @@ export default function CalculatorPage() {
           </div>
           <Out label="Total swap" value={swapTotal.toFixed(2)} />
         </Card>
+      )}
 
+      {selected === "consistency" && (
         <Card className="p-5 space-y-3">
           <h2 className="text-sm font-bold text-[color:var(--label)]">Consistency (Prop)</h2>
           <div className="grid grid-cols-3 gap-3">
@@ -313,7 +376,9 @@ export default function CalculatorPage() {
           <Out label="Consistency score" value={`${csScore.toFixed(2)}%`} />
           <div className={`text-sm font-semibold ${csPass ? "text-profit" : "text-loss"}`}>{csPass ? "Passes rule" : "Fails rule"}</div>
         </Card>
+      )}
 
+      {selected === "converter" && (
         <Card className="p-5 space-y-3">
           <h2 className="text-sm font-bold text-[color:var(--label)]">Currency Converter</h2>
           <div className="grid grid-cols-2 gap-3">
@@ -322,7 +387,21 @@ export default function CalculatorPage() {
           </div>
           <Out label="Converted" value={ccResult.toFixed(2)} />
         </Card>
-      </div>
+      )}
+
+      {infoOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={() => setInfoOpen(false)}>
+          <div role="dialog" aria-modal="true" className="w-full max-w-lg rounded-2xl border border-line bg-card p-6 shadow-xl" onClick={(e) => e.stopPropagation()}>
+            <div className="mb-4 flex items-center justify-between">
+              <h2 className="text-lg font-bold text-[color:var(--label)]">How & why to use</h2>
+              <button onClick={() => setInfoOpen(false)} className="flex h-8 w-8 items-center justify-center rounded-lg text-[color:var(--label-3)] hover:bg-raised">
+                <X size={16} />
+              </button>
+            </div>
+            <p className="text-sm leading-relaxed text-[color:var(--label-2)]">{info}</p>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
