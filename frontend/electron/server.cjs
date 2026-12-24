@@ -74,6 +74,7 @@ function startServer({ distDir, apiOrigin, port = 0 }) {
         }
         res.end(JSON.stringify({ detail: `Cannot reach backend at ${apiOrigin}` }));
       });
+      req.on("close", () => { try { upstream.destroy(); } catch {} });
       req.pipe(upstream);
       return;
     }
@@ -84,9 +85,16 @@ function startServer({ distDir, apiOrigin, port = 0 }) {
       res.end("Forbidden");
       return;
     }
-    if (fs.existsSync(filePath) && fs.statSync(filePath).isFile()) {
+    let isFile = false;
+    try { isFile = fs.existsSync(filePath) && fs.statSync(filePath).isFile(); } catch { isFile = false; }
+    if (isFile) {
       res.writeHead(200, { "content-type": MIME[path.extname(filePath).toLowerCase()] || "application/octet-stream" });
-      fs.createReadStream(filePath).pipe(res);
+      const stream = fs.createReadStream(filePath);
+      stream.on("error", () => {
+        if (!res.headersSent) res.writeHead(500, { "content-type": "text/plain" });
+        res.end("Read error");
+      });
+      stream.pipe(res);
       return;
     }
     // SPA fallback (BrowserRouter paths like /trades/3)

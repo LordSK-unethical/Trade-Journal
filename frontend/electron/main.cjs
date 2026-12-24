@@ -15,8 +15,19 @@ let win = null;
 const APP_PORT = Number(process.env.TJ_PORT) || 45123;
 
 async function createWindow() {
-  server = await startServer({ distDir: DIST_DIR, apiOrigin: API_ORIGIN, port: APP_PORT });
-  const { port } = server.address();
+  if (server) {
+    try { server.close(); } catch {}
+    server = null;
+  }
+  let port;
+  try {
+    server = await startServer({ distDir: DIST_DIR, apiOrigin: API_ORIGIN, port: APP_PORT });
+    port = server.address().port;
+  } catch (err) {
+    console.error("Failed to start local server:", err);
+    app.quit();
+    return;
+  }
 
   win = new BrowserWindow({
     width: 1440,
@@ -44,12 +55,13 @@ async function createWindow() {
   });
 
   // Avoid a white flash: show only once the UI is painted.
-  win.once("ready-to-show", () => win.show());
+  const showTimeout = setTimeout(() => { if (win && !win.isVisible()) win.show(); }, 5000);
+  win.once("ready-to-show", () => { clearTimeout(showTimeout); if (win) win.show(); });
 
   // Keep the renderer in sync with the window state (square corners when maximized).
   win.on("maximize", () => win.webContents.send("win:state", true));
   win.on("unmaximize", () => win.webContents.send("win:state", false));
-  win.webContents.on("did-finish-load", () => win.webContents.send("win:state", win.isMaximized()));
+  win.webContents.on("did-finish-load", () => { if (win) win.webContents.send("win:state", win.isMaximized()); });
 
   win.loadURL(`http://127.0.0.1:${port}/`);
 
@@ -71,7 +83,7 @@ ipcMain.on("win:maximize", (e) => {
 });
 ipcMain.on("win:close", (e) => BrowserWindow.fromWebContents(e.sender)?.close());
 
-app.whenReady().then(createWindow);
+app.whenReady().then(() => { createWindow().catch((e) => { console.error(e); app.quit(); }); });
 
 app.on("activate", () => {
   if (BrowserWindow.getAllWindows().length === 0) createWindow();
