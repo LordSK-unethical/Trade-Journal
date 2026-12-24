@@ -59,6 +59,7 @@ def _to_response(trade: Trade) -> TradeResponse:
         updated_at=trade.updated_at,
         tag_ids=[t.id for t in trade.tags],
         screenshot_ids=[s.id for s in trade.screenshots],
+        account_id=trade.account_id,
     )
 
 
@@ -77,8 +78,11 @@ async def list_trades(
     date_to: Optional[datetime] = None,
     sort_by: str = Query("created_at", pattern="^(created_at|closed_at|pnl|opened_at)$"),
     sort_dir: str = Query("desc", pattern="^(asc|desc)$"),
+    account_id: Optional[int] = Query(default=None),
 ):
     stmt = select(Trade).where(Trade.user_id == user.id).options(selectinload(Trade.tags), selectinload(Trade.screenshots))
+    if account_id is not None:
+        stmt = stmt.where(Trade.account_id == account_id)
     if symbol:
         stmt = stmt.where(Trade.symbol.ilike(f"%{symbol}%"))
     if direction:
@@ -116,8 +120,15 @@ async def list_trades(
 
 @router.post("", response_model=TradeResponse, status_code=status.HTTP_201_CREATED)
 async def create_trade(payload: TradeCreate, db: AsyncSession = Depends(get_db), user=Depends(get_current_user)):
+    if payload.account_id is not None:
+        from app.models.account import Account
+        from sqlalchemy import select as _select
+        acc = (await db.execute(_select(Account).where(Account.id == payload.account_id, Account.user_id == user.id))).scalar_one_or_none()
+        if acc is None:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Account not found")
     trade = Trade(
         user_id=user.id,
+        account_id=payload.account_id,
         symbol=payload.symbol.upper(),
         direction=payload.direction,
         trade_logic=payload.trade_logic,
@@ -158,6 +169,12 @@ async def update_trade(trade_id: int, payload: TradeUpdate, db: AsyncSession = D
     trade = await _load_trade(db, trade_id, user.id)
     data = payload.model_dump(exclude_unset=True)
     tag_ids = data.pop("tag_ids", None)
+    if "account_id" in data and data["account_id"] is not None:
+        from app.models.account import Account
+        from sqlalchemy import select as _select
+        acc = (await db.execute(_select(Account).where(Account.id == data["account_id"], Account.user_id == user.id))).scalar_one_or_none()
+        if acc is None:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Account not found")
     for k, v in data.items():
         setattr(trade, k, v)
     # Validate the merged state (a partial update can produce an invalid trade).

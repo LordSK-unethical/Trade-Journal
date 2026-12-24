@@ -4,6 +4,8 @@ import { Link } from "react-router-dom";
 import api from "../lib/api";
 import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
 import { Card, DirectionBadge, EmptyState, Pnl, QueryError, SectionHeader } from "../components/ui";
+import AccountSelector from "../components/AccountSelector";
+import { useAccounts } from "../lib/accounts";
 import { GlassPanel } from "../components/GlassPanel";
 import { normalizeError } from "../lib/api";
 
@@ -57,6 +59,7 @@ const DOT_POS = [
 ];
 
 export default function CalendarPage() {
+  const { selectedId } = useAccounts();
   const [ym, setYm] = useState(() => {
     const d = new Date();
     return { year: d.getFullYear(), month: d.getMonth() + 1 };
@@ -64,8 +67,8 @@ export default function CalendarPage() {
   const [selected, setSelected] = useState<any>(null);
 
   const monthQ = useQuery({
-    queryKey: ["calendar", ym.year, ym.month],
-    queryFn: async () => (await api.get(`/calendar/monthly-summary?year=${ym.year}&month=${ym.month}`)).data,
+    queryKey: ["calendar", ym.year, ym.month, selectedId],
+    queryFn: async () => (await api.get(`/calendar/monthly-summary`, { params: { year: ym.year, month: ym.month, account_id: selectedId || undefined } })).data,
   });
   const data = monthQ.data;
 
@@ -95,7 +98,7 @@ export default function CalendarPage() {
 
   const handleDateClick = async (iso: string) => {
     try {
-      const r = await api.get(`/calendar/day/${iso}`);
+      const r = await api.get(`/calendar/day/${iso}`, { params: { account_id: selectedId || undefined } });
       setSelected(r.data);
     } catch (err) {
       // An error is NOT an empty day - keep them visually distinct.
@@ -111,6 +114,8 @@ export default function CalendarPage() {
 
   return (
     <div className="space-y-6">
+      <div className="flex items-center gap-3"><AccountSelector />
+      </div>
       <Card className="p-4 sm:p-6">
         {/* Header */}
         <div className="flex flex-wrap items-center justify-between gap-3">

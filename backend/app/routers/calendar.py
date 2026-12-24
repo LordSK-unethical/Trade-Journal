@@ -4,7 +4,8 @@ from __future__ import annotations
 
 from datetime import date as date_type, datetime
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
+from typing import Optional
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -20,6 +21,7 @@ router = APIRouter(prefix="/calendar", tags=["calendar"])
 async def monthly_summary(
     year: int,
     month: int,
+    account_id: Optional[int] = None,
     db: AsyncSession = Depends(get_db),
     user=Depends(get_current_user),
 ):
@@ -29,12 +31,15 @@ async def monthly_summary(
         raise HTTPException(status_code=400, detail="Invalid year")
     start, end = month_bounds(year, month)
 
-    stmt = select(Trade).where(
+    conds = [
         Trade.user_id == user.id,
         Trade.status == "CLOSED",
         Trade.closed_at >= start,
         Trade.closed_at < end,
-    )
+    ]
+    if account_id is not None:
+        conds.append(Trade.account_id == account_id)
+    stmt = select(Trade).where(*conds)
     result = await db.execute(stmt)
     trades = list(result.scalars().all())
 
@@ -52,11 +57,14 @@ async def monthly_summary(
 
     # Closed trades without a closing date cannot be placed on any day;
     # surface the count instead of silently hiding them.
+    missing_conds = [Trade.user_id == user.id, Trade.status == "CLOSED", Trade.closed_at.is_(None)]
+    if account_id is not None:
+        missing_conds.append(Trade.account_id == account_id)
     missing = (
         await db.execute(
             select(func.count())
             .select_from(Trade)
-            .where(Trade.user_id == user.id, Trade.status == "CLOSED", Trade.closed_at.is_(None))
+            .where(*missing_conds)
         )
     ).scalar_one()
 
@@ -64,18 +72,21 @@ async def monthly_summary(
 
 
 @router.get("/day/{date}")
-async def day_detail(date: str, db: AsyncSession = Depends(get_db), user=Depends(get_current_user)):
+async def day_detail(date: str, account_id: Optional[int] = None, db: AsyncSession = Depends(get_db), user=Depends(get_current_user)):
     try:
         d = date_type.fromisoformat(date)
     except ValueError:
         raise HTTPException(status_code=400, detail="Invalid date")
     start, end = day_bounds(d)
-    stmt = select(Trade).where(
+    conds = [
         Trade.user_id == user.id,
         Trade.status == "CLOSED",
         Trade.closed_at >= start,
         Trade.closed_at < end,
-    )
+    ]
+    if account_id is not None:
+        conds.append(Trade.account_id == account_id)
+    stmt = select(Trade).where(*conds)
     result = await db.execute(stmt)
     trades = list(result.scalars().all())
     total = sum(float(t.pnl or 0) for t in trades)

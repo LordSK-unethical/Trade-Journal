@@ -53,6 +53,7 @@ class Trade(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    account_id: Mapped[int | None] = mapped_column(ForeignKey("accounts.id", ondelete="SET NULL"), nullable=True, index=True)
 
     symbol: Mapped[str] = mapped_column(String(32), nullable=False, index=True)
     direction: Mapped[str] = mapped_column(String(8), nullable=False)
@@ -78,6 +79,7 @@ class Trade(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
 
     owner: Mapped["User"] = relationship(back_populates="trades")
+    account: Mapped["Account | None"] = relationship(back_populates="trades")
     screenshots: Mapped[list["TradeScreenshot"]] = relationship(back_populates="trade", cascade="all, delete-orphan")
     tags: Mapped[list["Tag"]] = relationship(secondary=trade_tags_table, back_populates="trades")
 

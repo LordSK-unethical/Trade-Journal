@@ -8,6 +8,7 @@ import api, { errorMessage } from "../lib/api";
 import { Check, Crosshair, Image as ImageIcon, ListChecks, StickyNote, Timer, TrendingUp } from "lucide-react";
 import { Card, PageHeader, QueryError, SectionHeader } from "../components/ui";
 import { btnGhostCls, btnPrimaryCls, inputCls, labelCls } from "../lib/ui";
+import { useAccounts } from "../lib/accounts";
 
 const schema = z.object({
   symbol: z.string().min(1),
@@ -50,6 +51,7 @@ export default function TradeForm() {
   const isEdit = !!id;
   const navg = useNavigate();
   const qc = useQueryClient();
+  const { selectedId } = useAccounts();
   const [files, setFiles] = useState<FileList | null>(null);
 
   const existingQ = useQuery({
@@ -94,6 +96,7 @@ export default function TradeForm() {
       }
       payload.opened_at = toIsoInstant(payload.opened_at);
       payload.closed_at = toIsoInstant(payload.closed_at);
+      if (selectedId) payload.account_id = selectedId;
       const r = await api.post("/trades", payload);
       const tid = r.data.id;
       if (files) {

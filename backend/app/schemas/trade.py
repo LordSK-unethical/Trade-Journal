@@ -40,6 +40,7 @@ class TradeCreate(BaseModel):
     opened_at: datetime | None = None
     closed_at: datetime | None = None
     tag_ids: list[int] = Field(default_factory=list)
+    account_id: int | None = None
 
     @field_validator("symbol")
     @classmethod
@@ -72,6 +73,7 @@ class TradeUpdate(BaseModel):
     opened_at: datetime | None = None
     closed_at: datetime | None = None
     tag_ids: list[int] | None = None
+    account_id: int | None = None
 
     @field_validator("symbol")
     @classmethod
@@ -101,6 +103,7 @@ class TradeResponse(BaseModel):
     updated_at: datetime
     tag_ids: list[int] = Field(default_factory=list)
     screenshot_ids: list[int] = Field(default_factory=list)
+    account_id: int | None = None
 
     model_config = {"from_attributes": True}
 

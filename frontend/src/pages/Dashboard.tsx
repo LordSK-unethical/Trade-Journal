@@ -7,6 +7,8 @@ import {
   Target, TrendingDown, TrendingUp, Trophy, Wallet, ChartLine, ChartColumn, ChartPie, Sparkles,
 } from "lucide-react";
 import { Card, PageHeader, QueryError, StatCard } from "../components/ui";
+import AccountSelector from "../components/AccountSelector";
+import { useAccounts } from "../lib/accounts";
 import { formatPnl } from "../lib/ui";
 
 const tooltipStyle = {
@@ -89,11 +91,13 @@ const OUTCOME_COLORS: Record<string, string> = {
 const OUTCOME_FALLBACK = [CHART_PROFIT, CHART_LOSS, CHART_NEUTRAL, CHART_ACCENT, "#d97706"];
 
 export default function Dashboard() {
-  const summaryQ = useQuery({ queryKey: ["summary"], queryFn: async () => (await api.get("/dashboard/summary")).data });
-  const equityQ = useQuery({ queryKey: ["equity"], queryFn: async () => (await api.get("/dashboard/equity-curve")).data });
-  const symbolsQ = useQuery({ queryKey: ["symbols"], queryFn: async () => (await api.get("/dashboard/symbol-performance")).data });
-  const dailyQ = useQuery({ queryKey: ["daily"], queryFn: async () => (await api.get("/dashboard/daily-performance")).data });
-  const outcomesQ = useQuery({ queryKey: ["outcomes"], queryFn: async () => (await api.get("/dashboard/outcome-distribution")).data });
+  const { selectedId } = useAccounts();
+  const acct = selectedId ? { params: { account_id: selectedId } } : {};
+  const summaryQ = useQuery({ queryKey: ["summary", selectedId], queryFn: async () => (await api.get("/dashboard/summary", acct)).data });
+  const equityQ = useQuery({ queryKey: ["equity", selectedId], queryFn: async () => (await api.get("/dashboard/equity-curve", acct)).data });
+  const symbolsQ = useQuery({ queryKey: ["symbols", selectedId], queryFn: async () => (await api.get("/dashboard/symbol-performance", acct)).data });
+  const dailyQ = useQuery({ queryKey: ["daily", selectedId], queryFn: async () => (await api.get("/dashboard/daily-performance", acct)).data });
+  const outcomesQ = useQuery({ queryKey: ["outcomes", selectedId], queryFn: async () => (await api.get("/dashboard/outcome-distribution", acct)).data });
 
   const summary: any = summaryQ.data;
 
@@ -121,6 +125,8 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-6">
+      <div className="flex items-center gap-3"><AccountSelector />
+      </div>
       <PageHeader eyebrow="Overview" title="Dashboard" subtitle="Your trading performance at a glance — live from your journal." />
 
       {summaryQ.isError && <QueryError error={summaryQ.error} onRetry={() => summaryQ.refetch()} />}

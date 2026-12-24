@@ -4,18 +4,21 @@ import { Link } from "react-router-dom";
 import api from "../lib/api";
 import { BookOpen, ChevronLeft, ChevronRight, Plus, Search, Trash2, Filter } from "lucide-react";
 import { Card, DirectionBadge, EmptyState, OutcomeBadge, PageHeader, Pnl, QueryError } from "../components/ui";
+import AccountSelector from "../components/AccountSelector";
+import { useAccounts } from "../lib/accounts";
 import { btnGhostCls, btnPrimaryCls, inputCls } from "../lib/ui";
 import { errorMessage } from "../lib/api";
 
 export default function Trades() {
   const qc = useQueryClient();
+  const { selectedId } = useAccounts();
   const [page, setPage] = useState(1);
   const [symbol, setSymbol] = useState("");
   const [outcome, setOutcome] = useState("");
 
   const tradesQ = useQuery({
-    queryKey: ["trades", page, symbol, outcome],
-    queryFn: async () => (await api.get("/trades", { params: { page, page_size: 20, symbol: symbol || undefined, outcome: outcome || undefined } })).data,
+    queryKey: ["trades", page, symbol, outcome, selectedId],
+    queryFn: async () => (await api.get("/trades", { params: { page, page_size: 20, symbol: symbol || undefined, outcome: outcome || undefined, account_id: selectedId || undefined } })).data,
   });
   const data = tradesQ.data;
 
@@ -30,6 +33,8 @@ export default function Trades() {
 
   return (
     <div className="space-y-6">
+      <div className="flex items-center gap-3"><AccountSelector />
+      </div>
       <PageHeader eyebrow="Journal" title="Trade Journal" subtitle="Every trade you've logged, newest first">
         <Link to="/trades/new" className={btnPrimaryCls}>
           <Plus size={16} /> New trade

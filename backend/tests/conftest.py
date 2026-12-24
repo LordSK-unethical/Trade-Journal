@@ -72,6 +72,7 @@ def reset_state():
     import asyncio
     from app.db import async_session_factory as sf
     from app.models.user import User, SessionToken
+    from app.models.account import Account
     from app.models.trade import Trade, Tag
     from app.models.screenshot import TradeScreenshot
     from sqlalchemy import delete
@@ -83,6 +84,7 @@ def reset_state():
             await db.execute(delete(TradeScreenshot))
             await db.execute(delete(Trade))
             await db.execute(delete(Tag))
+            await db.execute(delete(Account))
             await db.execute(delete(SessionToken))
             await db.execute(delete(User))
             await db.commit()

@@ -16,7 +16,7 @@ from fastapi.responses import JSONResponse
 from app.config import settings
 from app.db import init_db
 from app.errors import error_body, register_exception_handlers, request_id_of
-from app.routers import auth, trades, screenshots, tags, dashboard, calendar
+from app.routers import auth, trades, screenshots, tags, dashboard, calendar, accounts
 
 SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
 
@@ -123,6 +123,7 @@ app.include_router(screenshots.router, prefix=API_PREFIX)
 app.include_router(tags.router, prefix=API_PREFIX)
 app.include_router(dashboard.router, prefix=API_PREFIX)
 app.include_router(calendar.router, prefix=API_PREFIX)
+app.include_router(accounts.router, prefix=API_PREFIX)
 
 
 @app.get("/health")

@@ -57,11 +57,12 @@ async def dashboard_summary(
     range: Optional[str] = Query(default="all"),
     date_from: Optional[datetime] = None,
     date_to: Optional[datetime] = None,
+    account_id: Optional[int] = Query(default=None),
     db: AsyncSession = Depends(get_db),
     user=Depends(get_current_user),
 ):
     df, dt = _parse_range(range, date_from, date_to)
-    trades = await get_closed_trades(db, user.id, df, dt)
+    trades = await get_closed_trades(db, user.id, df, dt, account_id=account_id)
     return compute_summary(trades)
 
 
@@ -70,11 +71,12 @@ async def equity_curve(
     range: Optional[str] = Query(default="all"),
     date_from: Optional[datetime] = None,
     date_to: Optional[datetime] = None,
+    account_id: Optional[int] = Query(default=None),
     db: AsyncSession = Depends(get_db),
     user=Depends(get_current_user),
 ):
     df, dt = _parse_range(range, date_from, date_to)
-    trades = await get_closed_trades(db, user.id, df, dt)
+    trades = await get_closed_trades(db, user.id, df, dt, account_id=account_id)
     trades = sorted(trades, key=lambda t: (t.closed_at or t.created_at))
     points = []
     equity = Decimal("0")
@@ -89,11 +91,12 @@ async def daily_performance(
     range: Optional[str] = Query(default="all"),
     date_from: Optional[datetime] = None,
     date_to: Optional[datetime] = None,
+    account_id: Optional[int] = Query(default=None),
     db: AsyncSession = Depends(get_db),
     user=Depends(get_current_user),
 ):
     df, dt = _parse_range(range, date_from, date_to)
-    trades = await get_closed_trades(db, user.id, df, dt)
+    trades = await get_closed_trades(db, user.id, df, dt, account_id=account_id)
     agg: dict[str, Decimal] = {}
     for t in trades:
         # Same timezone policy as the calendar so daily totals agree there.
@@ -107,11 +110,12 @@ async def symbol_performance(
     range: Optional[str] = Query(default="all"),
     date_from: Optional[datetime] = None,
     date_to: Optional[datetime] = None,
+    account_id: Optional[int] = Query(default=None),
     db: AsyncSession = Depends(get_db),
     user=Depends(get_current_user),
 ):
     df, dt = _parse_range(range, date_from, date_to)
-    trades = await get_closed_trades(db, user.id, df, dt)
+    trades = await get_closed_trades(db, user.id, df, dt, account_id=account_id)
     agg: dict[str, dict] = {}
     for t in trades:
         a = agg.setdefault(t.symbol, {"symbol": t.symbol, "trades": 0, "pnl": Decimal("0"), "wins": 0})
@@ -131,11 +135,12 @@ async def logic_performance(
     range: Optional[str] = Query(default="all"),
     date_from: Optional[datetime] = None,
     date_to: Optional[datetime] = None,
+    account_id: Optional[int] = Query(default=None),
     db: AsyncSession = Depends(get_db),
     user=Depends(get_current_user),
 ):
     df, dt = _parse_range(range, date_from, date_to)
-    trades = await get_closed_trades(db, user.id, df, dt, with_tags=True)
+    trades = await get_closed_trades(db, user.id, df, dt, with_tags=True, account_id=account_id)
     return compute_tag_performance(trades)
 
 
@@ -144,11 +149,12 @@ async def outcome_distribution(
     range: Optional[str] = Query(default="all"),
     date_from: Optional[datetime] = None,
     date_to: Optional[datetime] = None,
+    account_id: Optional[int] = Query(default=None),
     db: AsyncSession = Depends(get_db),
     user=Depends(get_current_user),
 ):
     df, dt = _parse_range(range, date_from, date_to)
-    trades = await get_closed_trades(db, user.id, df, dt)
+    trades = await get_closed_trades(db, user.id, df, dt, account_id=account_id)
     dist = {"WIN": 0, "LOSS": 0, "BREAK_EVEN": 0}
     for t in trades:
         dist[t.outcome] = dist.get(t.outcome, 0) + 1

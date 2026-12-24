@@ -14,8 +14,10 @@ from app.models.trade import Trade
 from app.services.timeutil import ensure_utc
 
 
-def _closed_trades_query(user_id: int, date_from: Optional[datetime], date_to: Optional[datetime]):
+def _closed_trades_query(user_id: int, date_from: Optional[datetime], date_to: Optional[datetime], account_id: Optional[int] = None):
     stmt = select(Trade).where(Trade.user_id == user_id, Trade.status == "CLOSED")
+    if account_id is not None:
+        stmt = stmt.where(Trade.account_id == account_id)
     if date_from is not None:
         stmt = stmt.where(Trade.closed_at >= ensure_utc(date_from))
     if date_to is not None:
@@ -29,8 +31,9 @@ async def get_closed_trades(
     date_from: Optional[datetime] = None,
     date_to: Optional[datetime] = None,
     with_tags: bool = False,
+    account_id: Optional[int] = None,
 ):
-    stmt = _closed_trades_query(user_id, date_from, date_to).order_by(Trade.closed_at.asc())
+    stmt = _closed_trades_query(user_id, date_from, date_to, account_id=account_id).order_by(Trade.closed_at.asc())
     if with_tags:
         stmt = stmt.options(selectinload(Trade.tags))
     result = await db.execute(stmt)

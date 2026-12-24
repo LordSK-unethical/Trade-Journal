@@ -23,6 +23,7 @@ class User(Base):
     last_login_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
     trades: Mapped[list["Trade"]] = relationship(back_populates="owner", cascade="all, delete-orphan")
+    accounts: Mapped[list["Account"]] = relationship(back_populates="owner", cascade="all, delete-orphan")
     sessions: Mapped[list["SessionToken"]] = relationship(back_populates="user", cascade="all, delete-orphan")
 
     def normalized_login_id(self) -> str:
