@@ -7,7 +7,7 @@
   --color-raised: #161e2a;
   --color-line: rgba(255, 255, 255, 0.08);
   --color-linebright: rgba(255, 255, 255, 0.14);
-  --color-accent: #0a84ff;
+  --color-accent: #1E40AF;
   --color-profit: #32d74b;
   --color-loss: #ff453a;
   --color-violet: #bf5af2;
@@ -36,7 +36,7 @@
       radial-gradient(900px 700px at 50% 115%, rgba(50, 215, 75, 0.08), transparent 60%),
       #05070a;
     --card-bg: #0c1018;
-    --raised-bg: #161e2a;
+    --raised-bg: #101A34;
     --input-bg: rgba(22, 30, 42, 0.6);
     --line-color: rgba(255, 255, 255, 0.08);
     --line-bright: rgba(255, 255, 255, 0.14);
