@@ -13,6 +13,7 @@ const TradeDetail = lazy(() => import("./pages/TradeDetail"));
 const CalendarPage = lazy(() => import("./pages/Calendar"));
 const Settings = lazy(() => import("./pages/Settings"));
 const Accounts = lazy(() => import("./pages/Accounts"));
+const CalculatorPage = lazy(() => import("./pages/Calculator"));
 
 const qc = new QueryClient();
 
@@ -41,6 +42,7 @@ export default function App() {
                 <Route path="/trades/:id/edit" element={<TradeForm />} />
                 <Route path="/calendar" element={<CalendarPage />} />
                 <Route path="/accounts" element={<Accounts />} />
+              <Route path="/calculator" element={<CalculatorPage />} />
                 <Route path="/settings" element={<Settings />} />
               </Route>
             </Routes>

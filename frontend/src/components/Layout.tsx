@@ -2,7 +2,7 @@
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "../lib/auth";
 import { useTheme } from "../lib/theme";
-import { CandlestickChart, LayoutDashboard, BookOpen, CalendarDays, Briefcase, Settings, LogOut, Sun, Moon, Monitor } from "lucide-react";
+import { CandlestickChart, LayoutDashboard, BookOpen, CalendarDays, Briefcase, Calculator as CalcIcon, Settings, LogOut, Sun, Moon, Monitor } from "lucide-react";
 import { GlassPanel } from "./GlassPanel";
 import ErrorBoundary from "./ErrorBoundary";
 
@@ -11,6 +11,7 @@ const nav = [
   { to: "/trades", label: "Journal", icon: BookOpen },
   { to: "/calendar", label: "Calendar", icon: CalendarDays },
   { to: "/accounts", label: "Accounts", icon: Briefcase },
+  { to: "/calculator", label: "Calculator", icon: CalcIcon },
   { to: "/settings", label: "Settings", icon: Settings },
 ];
 
